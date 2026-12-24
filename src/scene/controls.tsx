@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { sceneState, type Gesture } from "./state";
+import { sceneState, type DocStep, type Gesture, type MapLayer } from "./state";
 
 const button =
   "min-h-11 border-2 border-current px-4 py-2 font-semibold transition-colors";
@@ -40,6 +40,26 @@ function Choice<T extends string>({
     </div>
   );
 }
+
+const layers: readonly MapLayer[] = ["Buildings", "Roads", "Land cover"];
+export const LayerControl = () => (
+  <Choice
+    legend="Choose what to extract from the map"
+    options={layers}
+    initial="Buildings"
+    onPick={(l) => (sceneState.layer = l)}
+  />
+);
+
+const steps: readonly DocStep[] = ["Read", "Split", "Summarise"];
+export const DocControl = () => (
+  <Choice
+    legend="Choose a step in the document pipeline"
+    options={steps}
+    initial="Read"
+    onPick={(s) => (sceneState.step = s)}
+  />
+);
 
 const gestures: readonly Gesture[] = ["Open palm", "Peace", "Pointing", "Fist"];
 export const GestureControl = () => (

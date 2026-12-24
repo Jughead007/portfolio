@@ -1,24 +1,26 @@
 export const siteConfig = {
   name: "Rishikesh Mankar",
-  role: "Data Scientist & AI Engineer",
+  role: "AI Engineer",
   url: "https://jughead007.github.io/portfolio/",
   email: "hrishimankar70@gmail.com",
   linkedin: "https://linkedin.com/in/rishikesh-mankar",
   github: "https://github.com/Jughead007",
   location: "Pune, India",
   intro:
-    "I teach machines to see and to read. I'm a data scientist in Pune working on computer vision and language models.",
-  now: "At Rotten Grapes I work on the backend of a chatbot platform and a pipeline that turns plain-language questions into SQL, with GIS routing.",
+    "I teach machines to see, read and map. I'm an AI engineer in Pune, taking language, vision and geospatial models from prototype to production.",
   contact:
-    "I'm open to data science and AI engineering roles, and to freelance work. Email is the best way to reach me.",
+    "I'm looking for AI Engineer and Forward Deployed Engineer roles, and I'm open to freelance work. Email is the best way to reach me.",
 };
 
 export type Project = {
-  scene: "cat" | "crowd" | "hand" | "star" | "graph" | "face";
+  scene: "town" | "pages" | "cat" | "crowd" | "hand" | "star" | "graph" | "face";
   title: string;
   description: string;
   stack: string[];
-  repoUrl: string;
+  /** Leave out when the code is not public. */
+  repoUrl?: string;
+  linkLabel?: string;
+  status?: string;
   results?: {
     caption: string;
     columns: string[];
@@ -27,6 +29,46 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    scene: "town",
+    title: "Mapping from above",
+    description:
+      "I'm working with Vision Transformer (ViT) and SAM 3 models to turn overhead imagery into maps: building footprints, road networks, and land use and land cover (LULC). Pick a layer to see each one.",
+    stack: ["ViT", "SAM 3", "Segmentation", "GIS"],
+    status: "In progress",
+  },
+  {
+    scene: "pages",
+    title: "Document workflow automation",
+    description:
+      "A pipeline that reads a document, splits it into chunks, then summarises, critiques and refines the result. PaddleOCR recognises the characters, and a StateGraph workflow runs the steps in order.",
+    stack: ["LangChain", "Hugging Face", "PaddleOCR", "PyPDF"],
+  },
+  {
+    scene: "crowd",
+    title: "People counter",
+    description:
+      "Counts people entering and leaving through a line drawn across a video. YOLOv10 finds each person, DeepSORT keeps track of who is who, and the count changes when someone crosses.",
+    stack: ["YOLOv10", "DeepSORT", "OpenCV"],
+    repoUrl: "https://github.com/Jughead007/People_Counter-using-CV",
+  },
+  {
+    scene: "face",
+    title: "Sentiment analysis",
+    description:
+      "I trained Logistic Regression, Random Forest and Decision Tree classifiers on Twitter data with PySpark, reaching 87.8% validation accuracy. A separate Streamlit app predicts a single sentence or a whole CSV of reviews.",
+    stack: ["PySpark", "Spark MLlib", "Streamlit", "Flask"],
+    repoUrl: "https://github.com/Jughead007/Deploy",
+    linkLabel: "View the app code",
+  },
+  {
+    scene: "star",
+    title: "Fynd feedback dashboard",
+    description:
+      "An internship assignment. Customers leave a star rating and a short review, and Gemini writes the reply. Admins get a second dashboard with a summary and suggested actions for every submission.",
+    stack: ["FastAPI", "Gemini API", "Jinja2"],
+    repoUrl: "https://github.com/Jughead007/Fynd_Dashboard",
+  },
   {
     scene: "cat",
     title: "Cat detection",
@@ -45,30 +87,6 @@ export const projects: Project[] = [
     },
   },
   {
-    scene: "crowd",
-    title: "People counter",
-    description:
-      "Counts people entering and leaving through a line drawn across a video. YOLOv10 finds each person, DeepSORT keeps track of who is who, and the count changes when someone crosses.",
-    stack: ["YOLOv10", "DeepSORT", "OpenCV"],
-    repoUrl: "https://github.com/Jughead007/People_Counter-using-CV",
-  },
-  {
-    scene: "hand",
-    title: "Hand gesture recognition",
-    description:
-      "Finds hands in a webcam feed, tracks them between frames and labels the gesture each one is making. The annotated video streams to a browser page.",
-    stack: ["ONNX Runtime", "OC-SORT", "OpenCV", "Flask"],
-    repoUrl: "https://github.com/Jughead007/Hand-Gesture-Recognition",
-  },
-  {
-    scene: "star",
-    title: "Fynd feedback dashboard",
-    description:
-      "An internship assignment. Customers leave a star rating and a short review, and Gemini writes the reply. Admins get a second dashboard with a summary and suggested actions for every submission.",
-    stack: ["FastAPI", "Gemini API", "Jinja2"],
-    repoUrl: "https://github.com/Jughead007/Fynd_Dashboard",
-  },
-  {
     scene: "graph",
     title: "Semantic search and knowledge graph",
     description:
@@ -77,12 +95,12 @@ export const projects: Project[] = [
     repoUrl: "https://github.com/Jughead007/AI_Intern-Task",
   },
   {
-    scene: "face",
-    title: "Sentiment predictor",
+    scene: "hand",
+    title: "Hand gesture recognition",
     description:
-      "Predicts the sentiment of a sentence, or of a whole CSV of reviews at once. A Streamlit front end calls the model through a Flask API.",
-    stack: ["XGBoost", "Flask", "Streamlit"],
-    repoUrl: "https://github.com/Jughead007/Deploy",
+      "Finds hands in a webcam feed, tracks them between frames and labels the gesture each one is making. The annotated video streams to a browser page.",
+    stack: ["ONNX Runtime", "OC-SORT", "OpenCV", "Flask"],
+    repoUrl: "https://github.com/Jughead007/Hand-Gesture-Recognition",
   },
 ];
 
@@ -97,29 +115,39 @@ export const experience = [
     role: "Jr. Data Scientist",
     place: "Rotten Grapes Pvt Ltd.",
     dates: "Jun 2026 – Present",
-    description:
-      "Backend systems for an AI chatbot platform, and a natural-language-to-SQL pipeline with GIS routing.",
+    points: [
+      "Building a pipeline that turns plain-language questions into SQL, with dedicated routing for GIS queries, and the async FastAPI and PostgreSQL backend of the chatbot platform around it.",
+      "Making the model and architecture decisions on Maarg-AI. Benchmarked GPUs on RunPod and brought inference to 120 FPS on an RTX 5090.",
+      "Trained KNN and Random Forest models on Tessera embeddings, at 70% accuracy so far.",
+      "Leading 3 interns on fair-hotosm and 4 on Maarg-AI v2.",
+    ],
   },
   {
     role: "Data Science Intern",
     place: "Pivotchain Solutions",
     dates: "Jan 2026 – Apr 2026",
-    description:
-      "Built an evaluation pipeline for a number-plate recognition (ANPR) system, and REST APIs in Flask and FastAPI.",
+    points: [
+      "Built an evaluation pipeline for a number-plate recognition (ANPR) system with a fellow intern.",
+      "Collected 25,000+ images and coordinated their annotation.",
+      "Deployed model APIs in Flask and FastAPI, and containerised services with Docker.",
+    ],
   },
   {
     role: "Data Science & AI Intern",
     place: "Insyght Analytics",
     dates: "Jun 2025 – Oct 2025",
-    description:
-      "Automated car insurance quote extraction with Selenium and curl_cffi, cutting retrieval time by 83%.",
+    points: [
+      "Automated car insurance quote extraction, then cut it from 30 minutes to 5 by replacing browser automation with direct API requests.",
+    ],
   },
   {
     role: "Data Science & AI Intern",
     place: "Experiential ETC",
     dates: "Feb 2025 – Apr 2025",
-    description:
-      "Annotated images for YOLO object detection and built a customer footfall system that tracks movement with DeepSORT.",
+    points: [
+      "Annotated 1,000+ images and trained a YOLOv8 detector to 0.78 mAP@0.5.",
+      "Built a footfall system that tracks how customers move through CCTV footage, using DeepSORT.",
+    ],
   },
 ];
 
@@ -139,9 +167,10 @@ export const education = [
 ];
 
 export const skills = [
-  { category: "Machine learning", items: ["Python", "PyTorch", "scikit-learn", "Pandas", "NumPy"] },
-  { category: "Computer vision", items: ["OpenCV", "YOLO", "MediaPipe", "Object detection and tracking"] },
-  { category: "Language models", items: ["RAG pipelines", "Prompt engineering", "Gemini API", "LangChain"] },
-  { category: "NLP", items: ["Sentiment analysis", "Text classification"] },
-  { category: "Engineering", items: ["FastAPI", "Streamlit", "Jinja2", "Git", "Docker", "Kubernetes", "SQL", "MongoDB"] },
+  { category: "Language models", items: ["LLMs", "NL2SQL", "RAG pipelines", "LangChain", "Hugging Face", "Embeddings", "Gemini API"] },
+  { category: "Computer vision", items: ["ViT", "SAM 3", "YOLOv8", "YOLOv10", "DeepSORT", "OpenCV", "MediaPipe", "PaddleOCR"] },
+  { category: "Machine learning", items: ["PyTorch", "scikit-learn", "PySpark (MLlib)", "KNN", "Random Forest", "Pandas", "NumPy"] },
+  { category: "Backend", items: ["FastAPI", "Flask", "REST APIs", "Streamlit", "Selenium", "curl_cffi"] },
+  { category: "Deployment", items: ["Docker", "Kubernetes (basics)", "RunPod (GPU)", "Cloudflare R2", "Git"] },
+  { category: "Languages and data", items: ["Python", "SQL", "PostgreSQL", "MongoDB"] },
 ];

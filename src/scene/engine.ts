@@ -12,7 +12,19 @@ import {
   Vector4,
   WebGLRenderer,
 } from "three";
-import { cat, crowd, face, graph, hand, landscape, star, type Frame, type Shape } from "./shapes";
+import {
+  cat,
+  crowd,
+  face,
+  graph,
+  hand,
+  landscape,
+  pages,
+  star,
+  town,
+  type Frame,
+  type Shape,
+} from "./shapes";
 import { sceneState } from "./state";
 import { themes, type SceneName } from "./themes";
 
@@ -117,6 +129,8 @@ export async function startScene(
 
   const makers: Record<SceneName, () => Shape> = {
     landscape: () => landscape(count),
+    town: () => town(count),
+    pages: () => pages(count),
     cat: () => cat(count),
     crowd: () => crowd(count),
     hand: () => hand(count),

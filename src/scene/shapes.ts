@@ -1,4 +1,4 @@
-import { sceneState, type Gesture } from "./state";
+import { sceneState, type DocStep, type Gesture, type MapLayer } from "./state";
 
 /*
  * Every shape describes the same COUNT points, so the engine can move the
@@ -711,6 +711,218 @@ export const face = (count: number): Shape => {
         pos[o] = x * cy + z1 * sy;
         pos[o + 1] = y1;
         pos[o + 2] = -x * sy + z1 * cy;
+      }
+    },
+  };
+};
+
+/* ---------------- a town seen from above ---------------- */
+
+export const town = (count: number): Shape => {
+  const r = makeRandom(17);
+  const base = blank(count);
+  const { pos, tint, alpha } = base;
+  const HALF = 1.45;
+  const ROAD = 0.085;
+  const roads = [-0.62, 0.3];
+  const riverX = (z: number) => -1.1 + 0.16 * Math.sin(z * 2.2);
+  const onRoad = (x: number, z: number) =>
+    roads.some((c) => Math.abs(z - c) < ROAD) ||
+    Math.abs(x + 0.2) < ROAD ||
+    (Math.abs(x - 0.72) < ROAD && z > -0.62);
+
+  /* Buildings fill the blocks between the roads; the far right stays green. */
+  const buildings: { x: number; z: number; w: number; d: number; h: number }[] = [];
+  for (let gx = -0.66; gx < 1.4; gx += 0.33)
+    for (let gz = -1.25; gz < 1.35; gz += 0.36) {
+      const b = {
+        x: gx + (r() - 0.5) * 0.04,
+        z: gz + (r() - 0.5) * 0.04,
+        w: 0.095 + r() * 0.03,
+        d: 0.095 + r() * 0.045,
+        h: 0.14 + r() * r() * 0.42,
+      };
+      const clear = [-1, 0, 1].every((i) =>
+        [-1, 0, 1].every((j) => !onRoad(b.x + i * (b.w + 0.01), b.z + j * (b.d + 0.01))),
+      );
+      const park = b.x > 0.85 && b.z < -0.1;
+      if (clear && !park && b.x + b.w < HALF) buildings.push(b);
+    }
+  const areas = buildings.map((b) => b.w * b.d * 4 + (b.w + b.d) * 4 * b.h);
+  const total = areas.reduce((a, b) => a + b, 0);
+
+  /* 0 open ground, 1 building, 2 road, 3 water, 4 trees */
+  const kind = new Uint8Array(count);
+  const rest = new Float32Array(count * 3);
+  const nBuildings = Math.floor(count * 0.58);
+  for (let i = 0; i < count; i++) {
+    if (i < nBuildings) {
+      kind[i] = 1;
+      let pick = r() * total;
+      let k = 0;
+      while (k < buildings.length - 1 && (pick -= areas[k]) > 0) k++;
+      const b = buildings[k];
+      let x = r() * 2 - 1, z = r() * 2 - 1, y = b.h;
+      const sx = r() < 0.5 ? -1 : 1, sz = r() < 0.5 ? -1 : 1;
+      const part = r();
+      if (part < 0.42) {
+        /* Roof outline. */
+        if (r() < 0.5) x = sx;
+        else z = sz;
+      } else if (part < 0.62) {
+        /* Corners. */
+        x = sx;
+        z = sz;
+        y = r() * b.h;
+      } else if (part < 0.74) {
+        /* Footprint on the ground. */
+        if (r() < 0.5) x = sx;
+        else z = sz;
+        y = 0;
+      } else if (part < 0.88) {
+        /* The two walls facing the camera. */
+        y = r() * b.h;
+        if (r() < 0.5) x = 1;
+        else z = 1;
+      }
+      rest.set([b.x + x * b.w, y, b.z + z * b.d], i * 3);
+      continue;
+    }
+    let x = 0, z = 0;
+    for (let tries = 0; tries < 20; tries++) {
+      x = (r() * 2 - 1) * HALF;
+      z = (r() * 2 - 1) * HALF;
+      const water = Math.abs(x - riverX(z)) < 0.17;
+      const road = onRoad(x, z);
+      const built = buildings.some((b) => Math.abs(x - b.x) < b.w && Math.abs(z - b.z) < b.d);
+      if (built && !road) continue;
+      kind[i] = road ? 2 : water ? 3 : x > 0.85 && z < -0.1 ? 4 : 0;
+      /* Keep plain ground sparse so the features stand out. */
+      if (kind[i] || r() < 0.3) break;
+    }
+    const y = kind[i] === 4 ? r() * 0.13 : 0;
+    rest.set([x, y, z], i * 3);
+  }
+
+  const looks: Record<MapLayer, { height: number; tint: number[]; alpha: number[] }> = {
+    Buildings: { height: 1, tint: [0, 1, 0, 0, 0], alpha: [0.3, 1, 0.35, 0.4, 0.45] },
+    Roads: { height: 0, tint: [0, 0, 1, 0, 0], alpha: [0.25, 0.28, 1, 0.3, 0.35] },
+    "Land cover": { height: 0, tint: [0.25, 1, 0.75, 0, 0.45], alpha: [0.4, 1, 0.8, 1, 1] },
+  };
+  const covers: Shape["pins"] = [
+    { label: "Water", at: [-1.15, 0, 0.75] },
+    { label: "Vegetation", at: [0.62, 0.1, -1.0] },
+    { label: "Built-up", at: [0.15, 0, 0.75] },
+  ];
+  let height = 1;
+  const t5 = [0, 1, 0, 0, 0];
+  const a5 = [...looks.Buildings.alpha];
+  return {
+    ...base,
+    tilt: 0.8,
+    spin: (f) => -0.5 + Math.sin(f.t * 0.22) * 0.18 + f.px * 0.25,
+    size: 0.74,
+    dirty: { pos: true, look: true },
+    update: ({ dt }) => {
+      const look = looks[sceneState.layer];
+      base.pins.length = 0;
+      if (sceneState.layer === "Land cover") base.pins.push(...covers);
+      height = damp(height, look.height, 5, dt);
+      for (let k = 0; k < 5; k++) {
+        t5[k] = damp(t5[k], look.tint[k], 6, dt);
+        a5[k] = damp(a5[k], look.alpha[k], 6, dt);
+      }
+      for (let i = 0; i < count; i++) {
+        const o = i * 3, k = kind[i];
+        pos[o] = rest[o];
+        /* Buildings sink into their footprints when another layer is chosen. */
+        pos[o + 1] = rest[o + 1] * (k === 1 ? height : 1) - 0.12;
+        pos[o + 2] = rest[o + 2];
+        tint[i] = t5[k];
+        alpha[i] = a5[k];
+      }
+    },
+  };
+};
+
+/* ---------------- a document being split and summarised ---------------- */
+
+export const pages = (count: number): Shape => {
+  const r = makeRandom(29);
+  const base = blank(count);
+  const { pos, tint, alpha } = base;
+  const W = 0.92, H = 1.24, LINES = 20, CHUNKS = 4;
+  const nEdge = Math.floor(count * 0.16);
+  const nKey = Math.floor(count * 0.24);
+
+  /* One position per step for every point, so changing step is a blend. */
+  const spots: Record<DocStep, Float32Array> = {
+    Read: new Float32Array(count * 3),
+    Split: new Float32Array(count * 3),
+    Summarise: new Float32Array(count * 3),
+  };
+  const fade = new Float32Array(count).fill(1);
+  const chunkY = (c: number) => (1.5 - c) * 0.7;
+  const lineLength = Array.from({ length: LINES }, (_, i) => (i % 5 === 4 ? 0.45 : 0.86 + r() * 0.14));
+  for (let i = 0; i < count; i++) {
+    const o = i * 3;
+    if (i < nEdge) {
+      /* Page outline, which becomes an outline around each chunk. */
+      const u = r() * 2 - 1, side = r() < 0.5 ? -1 : 1, across = r() < W / (W + H);
+      const c = i % CHUNKS;
+      spots.Read.set(across ? [u * W, side * H, 0] : [side * W, u * H, 0], o);
+      spots.Split.set(
+        across
+          ? [u * W, chunkY(c) + side * 0.27, (c - 1.5) * 0.22]
+          : [side * W, chunkY(c) + u * 0.27, (c - 1.5) * 0.22],
+        o,
+      );
+      spots.Summarise.set(across ? [u * W, side * 0.5, 0] : [side * W, u * 0.5, 0], o);
+      continue;
+    }
+    const line = i % LINES;
+    const c = Math.floor(line / (LINES / CHUNKS));
+    const u = r();
+    const x = -W * 0.82 + u * W * 1.64 * lineLength[line];
+    const jitter = (r() - 0.5) * 0.045;
+    const depth = (r() - 0.5) * 0.03;
+    spots.Read.set([x, H * 0.86 - (line / (LINES - 1)) * H * 1.72 + jitter, depth], o);
+    spots.Split.set(
+      [x, chunkY(c) + (2 - (line % 5)) * 0.1 + jitter, (c - 1.5) * 0.22 + depth],
+      o,
+    );
+    /* A quarter of the text carries the meaning and survives the summary. */
+    if (i < nEdge + nKey) {
+      tint[i] = 1;
+      const row = i % 3;
+      spots.Summarise.set(
+        [-W * 0.82 + u * W * 1.64 * (row === 2 ? 0.6 : 1), (1 - row) * 0.27 + jitter * 1.5, depth],
+        o,
+      );
+    } else {
+      fade[i] = 0;
+      spots.Summarise.set([x * 1.5, spots.Read[o + 1] * 1.15, -0.9 - r() * 0.5], o);
+    }
+  }
+  pos.set(spots.Read);
+
+  let gone = 0;
+  let glow = 0;
+  return {
+    ...base,
+    tilt: 0.06,
+    spin: (f) => -0.42 + Math.sin(f.t * 0.5) * 0.16 + f.px * 0.35,
+    size: 0.98,
+    dirty: { pos: true, look: true },
+    update: ({ dt }) => {
+      const goal = spots[sceneState.step];
+      const k = 1 - Math.exp(-4.5 * dt);
+      gone = damp(gone, sceneState.step === "Summarise" ? 1 : 0, 5, dt);
+      glow = damp(glow, sceneState.step === "Read" ? 0 : 1, 5, dt);
+      for (let i = 0; i < pos.length; i++) pos[i] += (goal[i] - pos[i]) * k;
+      for (let i = 0; i < count; i++) {
+        alpha[i] = 1 - gone * (1 - fade[i]) * 0.94;
+        if (i >= nEdge && i < nEdge + nKey) tint[i] = glow;
       }
     },
   };

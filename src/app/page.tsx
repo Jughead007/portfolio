@@ -10,7 +10,9 @@ import {
 } from "@/data/portfolio";
 import PointCloud from "@/scene/PointCloud";
 import {
+  DocControl,
   GestureControl,
+  LayerControl,
   LineCount,
   MotionToggle,
   RatingControl,
@@ -31,6 +33,8 @@ const themed = (scene: SceneName) =>
   }) as CSSProperties;
 
 const demos: Partial<Record<Project["scene"], ReactNode>> = {
+  town: <LayerControl />,
+  pages: <DocControl />,
   crowd: <LineCount />,
   hand: <GestureControl />,
   star: <RatingControl />,
@@ -73,7 +77,7 @@ const Results = ({ results }: { results: NonNullable<Project["results"]> }) => (
 );
 
 const ProjectScene = ({ project }: { project: Project }) => (
-  <article data-scene={project.scene} style={themed(project.scene)} className="min-h-[170svh]">
+  <article data-scene={project.scene} style={themed(project.scene)} className="min-h-[155svh]">
     <div className="sticky top-0 mx-auto flex min-h-svh max-w-7xl flex-col justify-end px-5 pb-8 pt-[46svh] sm:px-8 md:justify-center md:py-16">
       <div className="relative z-20 max-w-xl md:w-[44%] md:max-w-none">
         <h3 className="text-[clamp(2.25rem,5.2vw,4.75rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
@@ -87,10 +91,14 @@ const ProjectScene = ({ project }: { project: Project }) => (
         )}
         {demos[project.scene] && <div className="mt-6">{demos[project.scene]}</div>}
         <p className="mt-5 md:mt-8">
-          <a href={project.repoUrl} className={`font-semibold ${link}`}>
-            View the code
-          </a>
-          <span className="ml-4 text-sm">{project.stack.join(", ")}</span>
+          {project.repoUrl ? (
+            <a href={project.repoUrl} className={`mr-4 font-semibold ${link}`}>
+              {project.linkLabel ?? "View the code"}
+            </a>
+          ) : (
+            project.status && <span className="mr-4 font-semibold">{project.status}</span>
+          )}
+          <span className="text-sm">{project.stack.join(", ")}</span>
         </p>
       </div>
     </div>
@@ -164,7 +172,11 @@ export default function Portfolio() {
                       <p className="font-semibold">
                         {job.role}, {job.dates}
                       </p>
-                      <p className="mt-1 max-w-prose text-muted">{job.description}</p>
+                      <ul className="mt-2 max-w-prose space-y-2 text-muted">
+                        {job.points.map((point) => (
+                          <li key={point}>{point}</li>
+                        ))}
+                      </ul>
                     </div>
                   </li>
                 ))}
