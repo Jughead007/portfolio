@@ -1,72 +1,140 @@
 export const siteConfig = {
   name: "Rishikesh Mankar",
   role: "Data Scientist & AI Engineer",
+  url: "https://jughead007.github.io/portfolio/",
   email: "hrishimankar70@gmail.com",
   linkedin: "https://linkedin.com/in/rishikesh-mankar",
-  github: "https://github.com/jughead007",
-  location: "Pune, MH",
-  education: "M.Sc. Data Science, Fergusson College, Pune (2025)",
-  currentRole: "Jr. Data Scientist at Rotten Grape Pvt Ltd.",
+  github: "https://github.com/Jughead007",
+  location: "Pune, India",
+  intro:
+    "I'm a data scientist in Pune working on computer vision and language models.",
+  now: "At Rotten Grape I work on the backend of a chatbot platform and a pipeline that turns plain-language questions into SQL, with GIS routing.",
+  contact:
+    "I'm open to data science and AI engineering roles, and to freelance work. Email is the best way to reach me.",
 };
 
-export const skills = [
-  { category: "Machine Learning", items: ["Python", "PyTorch", "scikit-learn", "Pandas", "NumPy"] },
-  { category: "Computer Vision", items: ["OpenCV", "YOLO", "MediaPipe", "Object Detection & Tracking"] },
-  { category: "LLMs & GenAI", items: ["RAG Pipelines", "Prompt Engineering", "Gemini API", "LangChain"] },
-  { category: "NLP", items: ["Sentiment Analysis", "Text Classification"] },
-  { category: "Engineering & Deployment", items: ["FastAPI", "Streamlit", "Jinja2", "Git", "Docker", "Kubernetes", "SQL", "MongoDB"] },
-];
+export type Project = {
+  title: string;
+  description: string;
+  stack: string[];
+  repoUrl: string;
+  results?: {
+    caption: string;
+    columns: string[];
+    rows: { label: string; values: string[] }[];
+  };
+};
 
-export const projects = [
+export const projects: Project[] = [
   {
-    title: "Cat Detection — YOLO",
-    description: "I wanted to learn object detection by doing, so I trained a YOLO model to find cats. The dataset is small and scrappy, but the whole pipeline — data prep, training, evaluation — is real, and it taught me more than any tutorial.",
-    chips: ["YOLO", "OpenCV", "Python"],
+    title: "Cat detection",
+    description:
+      "I fine-tuned two YOLOv8 models on a small dataset of 139 training images. The larger one overfit early, so I trained a smaller one on an augmented set of 556. It runs faster, but the larger model is still more accurate.",
+    stack: ["YOLOv8", "Albumentations", "Python"],
     repoUrl: "https://github.com/Jughead007/cat_detection_model",
+    results: {
+      caption: "Measured on 43 validation images",
+      columns: ["YOLOv8m", "YOLOv8s, augmented"],
+      rows: [
+        { label: "mAP@50", values: ["0.796", "0.697"] },
+        { label: "Time per image", values: ["29.3 ms", "17.8 ms"] },
+        { label: "Model size", values: ["52.0 MB", "22.5 MB"] },
+      ],
+    },
   },
   {
-    title: "RAG System — AI Intern Task",
-    description: "A take-home task turned into a proper project: a small RAG pipeline that retrieves relevant chunks and answers questions with sources. It's the project that got me hooked on LLM engineering.",
-    chips: ["RAG", "LLM", "Embeddings", "Python"],
-    repoUrl: "https://github.com/Jughead007/AI_Intern-Task",
-  },
-  {
-    title: "Fynd AI Feedback Dashboard",
-    description: "A feedback system built for an internship assignment: FastAPI on the backend, Jinja2 templates, and Google Gemini doing the analysis. Two dashboards — one for users, one for admins — sharing one persistent data source. This is a full-stack AI product, not just a notebook.",
-    chips: ["FastAPI", "Gemini API", "Jinja2", "HTML"],
-    repoUrl: "https://github.com/Jughead007/Fynd_Dashboard",
-  },
-  {
-    title: "Hand Gesture Recognition",
-    description: "Real-time gesture recognition from a webcam feed. The fun part was making it feel instant — detecting and classifying gestures with barely any latency.",
-    chips: ["OpenCV", "MediaPipe", "Python"],
-    repoUrl: "https://github.com/Jughead007/Hand-Gesture-Recognition",
-  },
-  {
-    title: "People Counter (CV)",
-    description: "A people tracker that counts individuals moving through a scene. Object detection plus tracking, tuned for real video — the kind of system you could point at a store entrance and actually use.",
-    chips: ["OpenCV", "Tracking", "Python"],
+    title: "People counter",
+    description:
+      "Counts people entering and leaving through a line drawn across a video. YOLOv10 finds each person, DeepSORT keeps track of who is who, and the count changes when someone crosses.",
+    stack: ["YOLOv10", "DeepSORT", "OpenCV"],
     repoUrl: "https://github.com/Jughead007/People_Counter-using-CV",
   },
   {
-    title: "Sentiment Analysis — Deployed",
-    description: "Sentiment analysis isn't impressive until it runs somewhere someone can click. This one is packaged in Streamlit and deployed — the whole train-to-production loop in one repo.",
-    chips: ["NLP", "Streamlit", "Python"],
+    title: "Hand gesture recognition",
+    description:
+      "Finds hands in a webcam feed, tracks them between frames and labels the gesture each one is making. The annotated video streams to a browser page.",
+    stack: ["ONNX Runtime", "OC-SORT", "OpenCV", "Flask"],
+    repoUrl: "https://github.com/Jughead007/Hand-Gesture-Recognition",
+  },
+  {
+    title: "Fynd feedback dashboard",
+    description:
+      "An internship assignment. Customers leave a star rating and a short review, and Gemini writes the reply. Admins get a second dashboard with a summary and suggested actions for every submission.",
+    stack: ["FastAPI", "Gemini API", "Jinja2"],
+    repoUrl: "https://github.com/Jughead007/Fynd_Dashboard",
+  },
+  {
+    title: "Semantic search and knowledge graph",
+    description:
+      "A take-home task in two parts: search a set of documents by meaning, then do the same over a small knowledge graph by turning its facts into sentences.",
+    stack: ["ChromaDB", "Sentence Transformers", "RDFLib"],
+    repoUrl: "https://github.com/Jughead007/AI_Intern-Task",
+  },
+  {
+    title: "Sentiment predictor",
+    description:
+      "Predicts the sentiment of a sentence, or of a whole CSV of reviews at once. A Streamlit front end calls the model through a Flask API.",
+    stack: ["XGBoost", "Flask", "Streamlit"],
     repoUrl: "https://github.com/Jughead007/Deploy",
-  }
+  },
 ];
 
-export const moreExperiments = [
-  { title: "MNIST Classifier", description: "Classic digit-classification task — CNN trained on MNIST.", url: "https://github.com/Jughead007/MNIST_Task" },
-  { title: "Sentiment Prompts", description: "Prompt-engineering experiments for sentiment analysis.", url: "https://github.com/Jughead007/Prompts" },
-  { title: "PolicyBazaar Scraper", description: "Web scraper that collects insurance data from PolicyBazaar.", url: "https://github.com/Jughead007/Scraper" },
+export const moreProjects = [
+  { title: "MNIST classifier", url: "https://github.com/Jughead007/MNIST_Task" },
+  { title: "Sentiment prompts", url: "https://github.com/Jughead007/Prompts" },
+  { title: "PolicyBazaar scraper", url: "https://github.com/Jughead007/Scraper" },
 ];
 
 export const experience = [
-  { role: "Jr. Data Scientist", company: "Rotten Grape Pvt Ltd.", dates: "Jun 2026 - Present", description: "Developing backend systems for an AI-powered chatbot platform and building a Natural Language-to-SQL (NL2SQL) pipeline with GIS routing." },
-  { role: "Data Science Intern", company: "Pivotchain Solutions", dates: "Jan 2026 - Apr 2026", description: "Built an evaluation pipeline for an ANPR system and developed REST APIs in Python using Flask and FastAPI." },
-  { role: "Data Science & AI Intern", company: "Insyght Analytics", dates: "Jun 2025 - Oct 2025", description: "Built an automated car insurance quote extractor using Selenium and curl_cffi, reducing retrieval time by 83%." },
-  { role: "Data Science & AI Intern", company: "Experiential ETC", dates: "Feb 2025 - Apr 2025", description: "Annotated images for YOLO object detection and built a CV-based customer footfall analytics system tracking movement via DeepSORT." },
-  { role: "M.Sc. Data Science", company: "Fergusson College, Pune", dates: "2023 - 2025", description: "CGPA: 8.3" },
-  { role: "B.Sc. Statistics", company: "RYK Science College, Nashik", dates: "2020 - 2023", description: "CGPA: 8.6" },
+  {
+    role: "Jr. Data Scientist",
+    place: "Rotten Grape Pvt Ltd.",
+    dates: "Jun 2026 – Present",
+    description:
+      "Backend systems for an AI chatbot platform, and a natural-language-to-SQL pipeline with GIS routing.",
+  },
+  {
+    role: "Data Science Intern",
+    place: "Pivotchain Solutions",
+    dates: "Jan 2026 – Apr 2026",
+    description:
+      "Built an evaluation pipeline for a number-plate recognition (ANPR) system, and REST APIs in Flask and FastAPI.",
+  },
+  {
+    role: "Data Science & AI Intern",
+    place: "Insyght Analytics",
+    dates: "Jun 2025 – Oct 2025",
+    description:
+      "Automated car insurance quote extraction with Selenium and curl_cffi, cutting retrieval time by 83%.",
+  },
+  {
+    role: "Data Science & AI Intern",
+    place: "Experiential ETC",
+    dates: "Feb 2025 – Apr 2025",
+    description:
+      "Annotated images for YOLO object detection and built a customer footfall system that tracks movement with DeepSORT.",
+  },
+];
+
+export const education = [
+  {
+    role: "M.Sc. Data Science",
+    place: "Fergusson College, Pune",
+    dates: "2023 – 2025",
+    description: "CGPA 8.3",
+  },
+  {
+    role: "B.Sc. Statistics",
+    place: "RYK Science College, Nashik",
+    dates: "2020 – 2023",
+    description: "CGPA 8.6",
+  },
+];
+
+export const skills = [
+  { category: "Machine learning", items: ["Python", "PyTorch", "scikit-learn", "Pandas", "NumPy"] },
+  { category: "Computer vision", items: ["OpenCV", "YOLO", "MediaPipe", "Object detection and tracking"] },
+  { category: "Language models", items: ["RAG pipelines", "Prompt engineering", "Gemini API", "LangChain"] },
+  { category: "NLP", items: ["Sentiment analysis", "Text classification"] },
+  { category: "Engineering", items: ["FastAPI", "Streamlit", "Jinja2", "Git", "Docker", "Kubernetes", "SQL", "MongoDB"] },
 ];

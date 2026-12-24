@@ -1,29 +1,21 @@
-import type { Config } from 'tailwindcss'
+import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
+  content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        accent: {
-          DEFAULT: 'var(--accent)',
-          deep: 'var(--accent-deep)',
-          wash: '#eff6ff',
-        },
+        ink: "#14201b",
+        muted: "#4b5a53",
+        line: "#c9d3ce",
+        accent: "#0a6b45",
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-jetbrains)', 'ui-monospace', 'monospace'],
-      },
-      boxShadow: {
-        card: '0 1px 2px rgba(0,0,0,0.03), 0 8px 30px rgba(0,0,0,0.06)',
+        sans: ["var(--font-grotesk)", "system-ui", "sans-serif"],
       },
     },
   },
   plugins: [],
-}
-export default config
+};
+
+export default config;

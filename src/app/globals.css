@@ -2,45 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --accent: #2563eb;
-  --accent-deep: #1d4ed8;
-  --paper: #fafaf9;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  overflow-x: hidden;
-  background: var(--paper);
-  color: #171717;
-  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
 ::selection {
-  background: #dbeafe;
-  color: #1e3a8a;
+  background: #0a6b45;
+  color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #0a6b45;
   outline-offset: 3px;
 }
 
-/* faint engineering grid for the hero */
-.bg-grid {
-  background-image: linear-gradient(to right, rgba(23, 23, 23, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(23, 23, 23, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-preference) {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
   }
 }
