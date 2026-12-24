@@ -29,7 +29,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={grotesk.variable}>
-      <body className="bg-white font-sans leading-relaxed text-ink antialiased">
+      <body className="bg-white font-sans leading-normal text-ink antialiased">
         {children}
       </body>
     </html>

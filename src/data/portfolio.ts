@@ -7,13 +7,14 @@ export const siteConfig = {
   github: "https://github.com/Jughead007",
   location: "Pune, India",
   intro:
-    "I'm a data scientist in Pune working on computer vision and language models.",
-  now: "At Rotten Grape I work on the backend of a chatbot platform and a pipeline that turns plain-language questions into SQL, with GIS routing.",
+    "I teach machines to see and to read. I'm a data scientist in Pune working on computer vision and language models.",
+  now: "At Rotten Grapes I work on the backend of a chatbot platform and a pipeline that turns plain-language questions into SQL, with GIS routing.",
   contact:
     "I'm open to data science and AI engineering roles, and to freelance work. Email is the best way to reach me.",
 };
 
 export type Project = {
+  scene: "cat" | "crowd" | "hand" | "star" | "graph" | "face";
   title: string;
   description: string;
   stack: string[];
@@ -27,6 +28,7 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    scene: "cat",
     title: "Cat detection",
     description:
       "I fine-tuned two YOLOv8 models on a small dataset of 139 training images. The larger one overfit early, so I trained a smaller one on an augmented set of 556. It runs faster, but the larger model is still more accurate.",
@@ -43,6 +45,7 @@ export const projects: Project[] = [
     },
   },
   {
+    scene: "crowd",
     title: "People counter",
     description:
       "Counts people entering and leaving through a line drawn across a video. YOLOv10 finds each person, DeepSORT keeps track of who is who, and the count changes when someone crosses.",
@@ -50,6 +53,7 @@ export const projects: Project[] = [
     repoUrl: "https://github.com/Jughead007/People_Counter-using-CV",
   },
   {
+    scene: "hand",
     title: "Hand gesture recognition",
     description:
       "Finds hands in a webcam feed, tracks them between frames and labels the gesture each one is making. The annotated video streams to a browser page.",
@@ -57,6 +61,7 @@ export const projects: Project[] = [
     repoUrl: "https://github.com/Jughead007/Hand-Gesture-Recognition",
   },
   {
+    scene: "star",
     title: "Fynd feedback dashboard",
     description:
       "An internship assignment. Customers leave a star rating and a short review, and Gemini writes the reply. Admins get a second dashboard with a summary and suggested actions for every submission.",
@@ -64,6 +69,7 @@ export const projects: Project[] = [
     repoUrl: "https://github.com/Jughead007/Fynd_Dashboard",
   },
   {
+    scene: "graph",
     title: "Semantic search and knowledge graph",
     description:
       "A take-home task in two parts: search a set of documents by meaning, then do the same over a small knowledge graph by turning its facts into sentences.",
@@ -71,6 +77,7 @@ export const projects: Project[] = [
     repoUrl: "https://github.com/Jughead007/AI_Intern-Task",
   },
   {
+    scene: "face",
     title: "Sentiment predictor",
     description:
       "Predicts the sentiment of a sentence, or of a whole CSV of reviews at once. A Streamlit front end calls the model through a Flask API.",
@@ -88,7 +95,7 @@ export const moreProjects = [
 export const experience = [
   {
     role: "Jr. Data Scientist",
-    place: "Rotten Grape Pvt Ltd.",
+    place: "Rotten Grapes Pvt Ltd.",
     dates: "Jun 2026 – Present",
     description:
       "Backend systems for an AI chatbot platform, and a natural-language-to-SQL pipeline with GIS routing.",

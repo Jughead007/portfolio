@@ -3,12 +3,12 @@
 @tailwind utilities;
 
 ::selection {
-  background: #0a6b45;
+  background: #14201b;
   color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid #0a6b45;
+  outline: 3px solid currentColor;
   outline-offset: 3px;
 }
 
@@ -16,4 +16,27 @@
   html {
     scroll-behavior: smooth;
   }
+}
+
+/* Labels the 3D scene draws over the point cloud. */
+.detection {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  border: 0 solid currentColor;
+  will-change: transform;
+}
+
+.detection span {
+  position: absolute;
+  left: -2px;
+  bottom: 100%;
+  padding: 1px 6px;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  background: var(--label-ink);
+  color: var(--label-bg);
 }

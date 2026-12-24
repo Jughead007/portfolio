@@ -1,3 +1,4 @@
+import type { CSSProperties, ReactNode } from "react";
 import {
   education,
   experience,
@@ -7,42 +8,45 @@ import {
   skills,
   type Project,
 } from "@/data/portfolio";
+import PointCloud from "@/scene/PointCloud";
+import {
+  GestureControl,
+  LineCount,
+  MotionToggle,
+  RatingControl,
+  SentimentControl,
+} from "@/scene/controls";
+import { themes, type SceneName } from "@/scene/themes";
 
 const link =
-  "underline decoration-line decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent";
+  "underline decoration-2 underline-offset-4 transition-[text-decoration-thickness] hover:decoration-4";
 
-/* Heading on the left, content on the right; stacks on small screens. */
-const Section = ({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: React.ReactNode;
-}) => (
-  <section
-    id={id}
-    aria-labelledby={`${id}-title`}
-    className="grid scroll-mt-4 gap-x-12 gap-y-8 border-t-2 border-ink py-10 md:grid-cols-[13rem_1fr] md:py-14"
-  >
-    <h2 id={`${id}-title`} className="text-2xl font-bold tracking-tight">
-      {title}
-    </h2>
-    <div className="min-w-0">{children}</div>
-  </section>
-);
+/* The cloud sits above section backgrounds (z-10) and below text (z-20). */
+const themed = (scene: SceneName) =>
+  ({
+    "--bg": themes[scene].bg,
+    "--ink": themes[scene].ink,
+    backgroundColor: themes[scene].bg,
+    color: themes[scene].ink,
+  }) as CSSProperties;
+
+const demos: Partial<Record<Project["scene"], ReactNode>> = {
+  crowd: <LineCount />,
+  hand: <GestureControl />,
+  star: <RatingControl />,
+  face: <SentimentControl />,
+};
 
 const Results = ({ results }: { results: NonNullable<Project["results"]> }) => (
-  <table className="mt-6 w-full max-w-prose text-left">
-    <caption className="caption-bottom pt-2 text-left text-sm text-muted">
+  <table className="w-full text-left">
+    <caption className="caption-bottom pt-2 text-left text-sm">
       {results.caption}
     </caption>
     <thead>
       <tr className="align-bottom text-sm">
         <td />
         {results.columns.map((column) => (
-          <th key={column} scope="col" className="pb-2 pl-4 font-semibold">
+          <th key={column} scope="col" className="pb-1 pl-4 font-semibold">
             {column}
           </th>
         ))}
@@ -50,12 +54,15 @@ const Results = ({ results }: { results: NonNullable<Project["results"]> }) => (
     </thead>
     <tbody>
       {results.rows.map((row) => (
-        <tr key={row.label} className="border-t border-line">
-          <th scope="row" className="py-2 text-sm font-normal text-muted">
+        <tr key={row.label} className="border-t border-current">
+          <th scope="row" className="py-1.5 text-sm font-normal">
             {row.label}
           </th>
           {row.values.map((value, i) => (
-            <td key={results.columns[i]} className="whitespace-nowrap py-2 pl-4">
+            <td
+              key={results.columns[i]}
+              className="whitespace-nowrap py-1.5 pl-4 font-semibold"
+            >
               {value}
             </td>
           ))}
@@ -65,150 +72,194 @@ const Results = ({ results }: { results: NonNullable<Project["results"]> }) => (
   </table>
 );
 
-const Timeline = ({ entries }: { entries: typeof experience }) => (
-  <ol className="space-y-8">
-    {entries.map((entry) => (
-      <li
-        key={`${entry.role}-${entry.place}`}
-        className="grid gap-x-8 gap-y-1 sm:grid-cols-[1fr_auto]"
-      >
-        <h3 className="text-lg font-semibold leading-snug">
-          {entry.role}, {entry.place}
+const ProjectScene = ({ project }: { project: Project }) => (
+  <article data-scene={project.scene} style={themed(project.scene)} className="min-h-[170svh]">
+    <div className="sticky top-0 mx-auto flex min-h-svh max-w-7xl flex-col justify-end px-5 pb-8 pt-[46svh] sm:px-8 md:justify-center md:py-16">
+      <div className="relative z-20 max-w-xl md:w-[44%] md:max-w-none">
+        <h3 className="text-[clamp(2.25rem,5.2vw,4.75rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
+          {project.title}
         </h3>
-        <p className="tabular-nums text-muted">{entry.dates}</p>
-        <p className="max-w-prose text-muted sm:col-start-1">
-          {entry.description}
+        <p className="mt-4 max-w-[46ch] md:mt-6 md:text-lg">{project.description}</p>
+        {project.results && (
+          <div className="mt-5 max-w-md">
+            <Results results={project.results} />
+          </div>
+        )}
+        {demos[project.scene] && <div className="mt-6">{demos[project.scene]}</div>}
+        <p className="mt-5 md:mt-8">
+          <a href={project.repoUrl} className={`font-semibold ${link}`}>
+            View the code
+          </a>
+          <span className="ml-4 text-sm">{project.stack.join(", ")}</span>
         </p>
-      </li>
-    ))}
-  </ol>
+      </div>
+    </div>
+  </article>
 );
 
 export default function Portfolio() {
   return (
-    <div className="mx-auto max-w-5xl px-5 sm:px-8">
+    <>
       <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+        href="#projects"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30 focus:bg-white focus:px-4 focus:py-2"
       >
-        Skip to content
+        Skip to projects
       </a>
+      <PointCloud />
 
-      <header className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-5">
-        <p className="font-semibold">{siteConfig.role}</p>
-        <nav aria-label="Sections" className="-mx-2 flex flex-wrap">
-          {[
-            ["Projects", "#projects"],
-            ["Experience", "#experience"],
-            ["Skills", "#skills"],
-            ["Contact", "#contact"],
-          ].map(([label, href]) => (
-            <a
-              key={href}
-              href={href}
-              className="px-2 py-2 transition-colors hover:text-accent"
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
-      </header>
-
-      <main id="main">
-        <div className="pb-16 pt-12 md:pb-24 md:pt-20">
-          <h1 className="text-[clamp(2.75rem,10vw,6.5rem)] font-extrabold leading-[0.95] tracking-[-0.03em] text-accent [word-spacing:0.06em]">
-            {siteConfig.name}
-          </h1>
-          <div className="mt-8 max-w-2xl space-y-4 text-xl leading-relaxed md:mt-10 md:text-2xl md:leading-relaxed">
-            <p>{siteConfig.intro}</p>
-            <p className="text-muted">{siteConfig.now}</p>
+      <main>
+        <section data-scene="landscape" style={themed("landscape")} className="min-h-[150svh]">
+          <div className="sticky top-0 mx-auto flex min-h-svh max-w-7xl flex-col px-5 sm:px-8">
+            <header className="relative z-20 flex flex-wrap items-baseline justify-between gap-x-8 py-5">
+              <p className="font-semibold">{siteConfig.role}</p>
+              <nav aria-label="Sections" className="-mx-2 flex flex-wrap">
+                {[
+                  ["Projects", "#projects"],
+                  ["Experience", "#experience"],
+                  ["Contact", "#contact"],
+                ].map(([label, href]) => (
+                  <a key={href} href={href} className="px-2 py-2 underline-offset-4 hover:underline">
+                    {label}
+                  </a>
+                ))}
+                <MotionToggle />
+              </nav>
+            </header>
+            <div className="relative z-20 pt-[5svh]">
+              <h1 className="text-[clamp(3.25rem,min(16.5vw,27svh),16rem)] font-black leading-[0.84] tracking-[-0.045em]">
+                Rishikesh
+                <br />
+                Mankar
+              </h1>
+              <p className="mt-6 max-w-[34ch] text-xl leading-snug md:mt-8 md:text-2xl md:leading-snug">
+                {siteConfig.intro}
+              </p>
+            </div>
           </div>
-          <ul className="mt-8 flex flex-wrap gap-x-7 gap-y-3 text-lg font-semibold">
-            <li>
-              <a href={`mailto:${siteConfig.email}`} className={link}>
-                Email
-              </a>
-            </li>
-            <li>
-              <a href={siteConfig.github} className={link}>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href={siteConfig.linkedin} className={link}>
-                LinkedIn
-              </a>
-            </li>
-          </ul>
+        </section>
+
+        <section id="projects" aria-label="Projects">
+          {projects.map((project) => (
+            <ProjectScene key={project.title} project={project} />
+          ))}
+        </section>
+
+        <div className="relative z-20 bg-white">
+          <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-32">
+            <section id="experience" aria-labelledby="experience-title" className="scroll-mt-12">
+              <h2 id="experience-title" className="text-xl font-bold">
+                Experience
+              </h2>
+              <ol className="mt-8 border-b-2 border-ink">
+                {experience.map((job) => (
+                  <li
+                    key={job.place}
+                    className="grid gap-x-12 gap-y-3 border-t-2 border-ink py-7 md:grid-cols-[1.25fr_1fr] md:py-9"
+                  >
+                    <h3 className="text-[clamp(1.9rem,4.2vw,3.75rem)] font-extrabold leading-none tracking-[-0.03em]">
+                      {job.place}
+                    </h3>
+                    <div>
+                      <p className="font-semibold">
+                        {job.role}, {job.dates}
+                      </p>
+                      <p className="mt-1 max-w-prose text-muted">{job.description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <div className="mt-20 grid gap-x-12 gap-y-16 md:mt-28 md:grid-cols-[1.25fr_1fr]">
+              <section aria-labelledby="skills-title">
+                <h2 id="skills-title" className="text-xl font-bold">
+                  Skills
+                </h2>
+                <dl className="mt-6 space-y-4">
+                  {skills.map((skill) => (
+                    <div key={skill.category} className="grid gap-x-8 sm:grid-cols-[10rem_1fr]">
+                      <dt className="font-semibold">{skill.category}</dt>
+                      <dd className="max-w-prose text-muted">{skill.items.join(", ")}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+              <div className="space-y-12">
+                <section aria-labelledby="education-title">
+                  <h2 id="education-title" className="text-xl font-bold">
+                    Education
+                  </h2>
+                  <ul className="mt-6 space-y-4">
+                    {education.map((entry) => (
+                      <li key={entry.role}>
+                        <p className="font-semibold">{entry.role}</p>
+                        <p className="text-muted">
+                          {entry.place}, {entry.dates}. {entry.description}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+                <section aria-labelledby="more-title">
+                  <h2 id="more-title" className="text-xl font-bold">
+                    More on GitHub
+                  </h2>
+                  <ul className="mt-6 space-y-2">
+                    {moreProjects.map((item) => (
+                      <li key={item.title}>
+                        <a href={item.url} className={link}>
+                          {item.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <Section id="projects" title="Projects">
-          <ul className="space-y-12">
-            {projects.map((project) => (
-              <li key={project.title}>
-                <h3 className="text-xl font-semibold leading-snug">
-                  <a href={project.repoUrl} className={link}>
-                    {project.title}
-                  </a>
-                </h3>
-                <p className="mt-3 max-w-prose">{project.description}</p>
-                <p className="mt-2 text-sm text-muted">
-                  {project.stack.join(", ")}
-                </p>
-                {project.results && <Results results={project.results} />}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-12 max-w-prose text-muted">
-            Smaller things on GitHub:{" "}
-            {moreProjects.map((item, i) => (
-              <span key={item.title}>
-                {i > 0 && ", "}
-                <a href={item.url} className={link}>
-                  {item.title}
-                </a>
-              </span>
-            ))}
-          </p>
-        </Section>
-
-        <Section id="experience" title="Experience">
-          <Timeline entries={experience} />
-        </Section>
-
-        <Section id="education" title="Education">
-          <Timeline entries={education} />
-        </Section>
-
-        <Section id="skills" title="Skills">
-          <dl className="space-y-4">
-            {skills.map((skill) => (
-              <div
-                key={skill.category}
-                className="grid gap-x-8 sm:grid-cols-[11rem_1fr]"
+        <section
+          id="contact"
+          data-scene="wave"
+          aria-labelledby="contact-title"
+          style={themed("wave")}
+          className="flex min-h-svh flex-col"
+        >
+          <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-5 pb-8 pt-[46svh] sm:px-8 md:justify-center md:py-16">
+            <div className="relative z-20 md:w-1/2">
+              <h2
+                id="contact-title"
+                className="text-[clamp(3rem,8vw,7rem)] font-black leading-[0.9] tracking-[-0.04em]"
               >
-                <dt className="font-semibold">{skill.category}</dt>
-                <dd className="text-muted">{skill.items.join(", ")}</dd>
-              </div>
-            ))}
-          </dl>
-        </Section>
-
-        <Section id="contact" title="Contact">
-          <p className="max-w-prose text-lg">{siteConfig.contact}</p>
-          <a
-            href={`mailto:${siteConfig.email}`}
-            className={`mt-6 inline-block text-[clamp(1.125rem,4vw,2.25rem)] font-bold tracking-tight ${link}`}
-          >
-            {siteConfig.email}
-          </a>
-        </Section>
+                Say hello
+              </h2>
+              <p className="mt-6 max-w-[42ch] text-lg">{siteConfig.contact}</p>
+              <p className="mt-6">
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  className={`text-[clamp(1.125rem,2.5vw,2rem)] font-bold ${link}`}
+                >
+                  {siteConfig.email}
+                </a>
+              </p>
+              <p className="mt-6 flex gap-6 font-semibold">
+                <a href={siteConfig.github} className={link}>
+                  GitHub
+                </a>
+                <a href={siteConfig.linkedin} className={link}>
+                  LinkedIn
+                </a>
+              </p>
+            </div>
+          </div>
+          <footer className="relative z-20 mx-auto flex w-full max-w-7xl justify-between px-5 py-5 text-sm sm:px-8">
+            <p>© 2026 {siteConfig.name}</p>
+            <p>{siteConfig.location}</p>
+          </footer>
+        </section>
       </main>
-
-      <footer className="flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-line py-6 text-sm text-muted">
-        <p>© 2026 {siteConfig.name}</p>
-        <p>{siteConfig.location}</p>
-      </footer>
-    </div>
+    </>
   );
 }
