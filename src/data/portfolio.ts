@@ -13,40 +13,30 @@ export const siteConfig = {
 };
 
 export type Project = {
-  scene: "town" | "pages" | "cat" | "crowd" | "hand" | "star" | "graph" | "face";
-  title: string;
+  scene: "town" | "cat" | "crowd" | "hand" | "star" | "graph" | "face";
+  name: string;
   description: string;
   stack: string[];
   /** Leave out when the code is not public. */
   repoUrl?: string;
   linkLabel?: string;
   status?: string;
-  results?: {
-    caption: string;
-    columns: string[];
-    rows: { label: string; values: string[] }[];
-  };
+  /** Measured results only. */
+  facts?: { value: string; label: string }[];
 };
 
 export const projects: Project[] = [
   {
     scene: "town",
-    title: "Mapping from above",
+    name: "Mapping from above",
     description:
-      "I'm working with Vision Transformer (ViT) and SAM 3 models to turn overhead imagery into maps: building footprints, road networks, and land use and land cover (LULC). Pick a layer to see each one.",
+      "I'm working with Vision Transformer (ViT) and SAM 3 models to turn overhead imagery into maps: building footprints, road networks, and land use and land cover (LULC).",
     stack: ["ViT", "SAM 3", "Segmentation", "GIS"],
     status: "In progress",
   },
   {
-    scene: "pages",
-    title: "Document workflow automation",
-    description:
-      "A pipeline that reads a document, splits it into chunks, then summarises, critiques and refines the result. PaddleOCR recognises the characters, and a StateGraph workflow runs the steps in order.",
-    stack: ["LangChain", "Hugging Face", "PaddleOCR", "PyPDF"],
-  },
-  {
     scene: "crowd",
-    title: "People counter",
+    name: "People counter",
     description:
       "Counts people entering and leaving through a line drawn across a video. YOLOv10 finds each person, DeepSORT keeps track of who is who, and the count changes when someone crosses.",
     stack: ["YOLOv10", "DeepSORT", "OpenCV"],
@@ -54,53 +44,49 @@ export const projects: Project[] = [
   },
   {
     scene: "face",
-    title: "Sentiment analysis",
+    name: "Sentiment analysis",
     description:
-      "I trained Logistic Regression, Random Forest and Decision Tree classifiers on Twitter data with PySpark, reaching 87.8% validation accuracy. A separate Streamlit app predicts a single sentence or a whole CSV of reviews.",
+      "I trained Logistic Regression, Random Forest and Decision Tree classifiers on Twitter data with PySpark. A separate Streamlit app predicts a single sentence or a whole CSV of reviews.",
     stack: ["PySpark", "Spark MLlib", "Streamlit", "Flask"],
+    facts: [{ value: "87.8%", label: "validation accuracy" }],
     repoUrl: "https://github.com/Jughead007/Deploy",
     linkLabel: "View the app code",
   },
   {
+    scene: "cat",
+    name: "Cat detection",
+    description:
+      "I fine-tuned two YOLOv8 models on a small dataset of 139 training images. The larger one overfit early, so I trained a smaller one on an augmented set of 556. It runs faster, but the larger model is still more accurate.",
+    stack: ["YOLOv8", "Albumentations", "Python"],
+    repoUrl: "https://github.com/Jughead007/cat_detection_model",
+    facts: [
+      { value: "0.796", label: "mAP@50, larger model" },
+      { value: "17.8 ms", label: "per image, smaller model" },
+    ],
+  },
+  {
+    scene: "hand",
+    name: "Hand gesture recognition",
+    description:
+      "Finds hands in a webcam feed, tracks them between frames and labels the gesture each one is making. The annotated video streams to a browser page.",
+    stack: ["ONNX Runtime", "OC-SORT", "OpenCV", "Flask"],
+    repoUrl: "https://github.com/Jughead007/Hand-Gesture-Recognition",
+  },
+  {
     scene: "star",
-    title: "Fynd feedback dashboard",
+    name: "Fynd feedback dashboard",
     description:
       "An internship assignment. Customers leave a star rating and a short review, and Gemini writes the reply. Admins get a second dashboard with a summary and suggested actions for every submission.",
     stack: ["FastAPI", "Gemini API", "Jinja2"],
     repoUrl: "https://github.com/Jughead007/Fynd_Dashboard",
   },
   {
-    scene: "cat",
-    title: "Cat detection",
-    description:
-      "I fine-tuned two YOLOv8 models on a small dataset of 139 training images. The larger one overfit early, so I trained a smaller one on an augmented set of 556. It runs faster, but the larger model is still more accurate.",
-    stack: ["YOLOv8", "Albumentations", "Python"],
-    repoUrl: "https://github.com/Jughead007/cat_detection_model",
-    results: {
-      caption: "Measured on 43 validation images",
-      columns: ["YOLOv8m", "YOLOv8s, augmented"],
-      rows: [
-        { label: "mAP@50", values: ["0.796", "0.697"] },
-        { label: "Time per image", values: ["29.3 ms", "17.8 ms"] },
-        { label: "Model size", values: ["52.0 MB", "22.5 MB"] },
-      ],
-    },
-  },
-  {
     scene: "graph",
-    title: "Semantic search and knowledge graph",
+    name: "Knowledge graph search",
     description:
       "A take-home task in two parts: search a set of documents by meaning, then do the same over a small knowledge graph by turning its facts into sentences.",
     stack: ["ChromaDB", "Sentence Transformers", "RDFLib"],
     repoUrl: "https://github.com/Jughead007/AI_Intern-Task",
-  },
-  {
-    scene: "hand",
-    title: "Hand gesture recognition",
-    description:
-      "Finds hands in a webcam feed, tracks them between frames and labels the gesture each one is making. The annotated video streams to a browser page.",
-    stack: ["ONNX Runtime", "OC-SORT", "OpenCV", "Flask"],
-    repoUrl: "https://github.com/Jughead007/Hand-Gesture-Recognition",
   },
 ];
 
@@ -110,6 +96,7 @@ export const moreProjects = [
   { title: "PolicyBazaar scraper", url: "https://github.com/Jughead007/Scraper" },
 ];
 
+/* Text between ** marks is emphasised on the page. */
 export const experience = [
   {
     role: "Jr. Data Scientist",
@@ -117,9 +104,9 @@ export const experience = [
     dates: "Jun 2026 – Present",
     points: [
       "Building a pipeline that turns plain-language questions into SQL, with dedicated routing for GIS queries, and the async FastAPI and PostgreSQL backend of the chatbot platform around it.",
-      "Making the model and architecture decisions on Maarg-AI. Benchmarked GPUs on RunPod and brought inference to 120 FPS on an RTX 5090.",
-      "Trained KNN and Random Forest models on Tessera embeddings, at 70% accuracy so far.",
-      "Leading 3 interns on fair-hotosm and 4 on Maarg-AI v2.",
+      "Making the model and architecture decisions on Maarg-AI. Benchmarked GPUs on RunPod and brought inference to **120 FPS** on an RTX 5090.",
+      "Trained KNN and Random Forest models on Tessera embeddings, at **70% accuracy** so far.",
+      "Leading **3 interns** on fair-hotosm and **4** on Maarg-AI v2.",
     ],
   },
   {
@@ -128,7 +115,7 @@ export const experience = [
     dates: "Jan 2026 – Apr 2026",
     points: [
       "Built an evaluation pipeline for a number-plate recognition (ANPR) system with a fellow intern.",
-      "Collected 25,000+ images and coordinated their annotation.",
+      "Collected **25,000+ images** and coordinated their annotation.",
       "Deployed model APIs in Flask and FastAPI, and containerised services with Docker.",
     ],
   },
@@ -137,7 +124,7 @@ export const experience = [
     place: "Insyght Analytics",
     dates: "Jun 2025 – Oct 2025",
     points: [
-      "Automated car insurance quote extraction, then cut it from 30 minutes to 5 by replacing browser automation with direct API requests.",
+      "Automated car insurance quote extraction, then cut it from **30 minutes to 5** by replacing browser automation with direct API requests.",
     ],
   },
   {
@@ -145,7 +132,7 @@ export const experience = [
     place: "Experiential ETC",
     dates: "Feb 2025 – Apr 2025",
     points: [
-      "Annotated 1,000+ images and trained a YOLOv8 detector to 0.78 mAP@0.5.",
+      "Annotated 1,000+ images and trained a YOLOv8 detector to **0.78 mAP@0.5**.",
       "Built a footfall system that tracks how customers move through CCTV footage, using DeepSORT.",
     ],
   },

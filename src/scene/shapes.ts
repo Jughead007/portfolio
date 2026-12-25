@@ -1,8 +1,8 @@
-import { sceneState, type DocStep, type Gesture, type MapLayer } from "./state";
+import { sceneState, type Gesture, type MapLayer } from "./state";
 
 /*
- * Every shape describes the same COUNT points, so the engine can move the
- * cloud from one shape to the next by interpolating point by point.
+ * Every shape describes the same COUNT points, so the cloud
+ * can move from one shape to the next by interpolating point by point.
  */
 export type Frame = {
   t: number;
@@ -28,10 +28,6 @@ export type Shape = {
   tilt: number;
   spin: (f: Frame) => number;
   size: number;
-  /** Which buffers update() rewrites, so the engine uploads nothing else. */
-  dirty: { pos?: boolean; look?: boolean };
-  /** Fills the viewport instead of sitting beside the text. */
-  wide?: boolean;
   update: (f: Frame) => void;
 };
 
@@ -63,59 +59,6 @@ const onSphere = (r: () => number): V3 => {
 
 const damp = (from: number, to: number, rate: number, dt: number) =>
   from + (to - from) * (1 - Math.exp(-rate * dt));
-
-/* ---------------- landscape with a route ---------------- */
-
-export const landscape = (count: number): Shape => {
-  const r = makeRandom(7);
-  const base = blank(count);
-  const { pos, tint, alpha } = base;
-  const route = Math.floor(count * 0.09);
-  const height = (x: number, z: number) =>
-    0.42 * Math.sin(x * 0.9 + 1.3) * Math.cos(z * 0.75) +
-    0.24 * Math.sin(x * 1.9 - z * 1.3) +
-    0.1 * Math.sin(x * 4.1 + z * 2.7) +
-    Math.max(0, -z - 2) * 0.13;
-  const routeX = (z: number) => 0.8 * Math.sin(z * 0.62 + 0.6) - z * 0.16 + 0.9;
-  const along = new Float32Array(route);
-
-  const cols = Math.round(Math.sqrt((count - route) * 1.6));
-  for (let i = 0; i < count; i++) {
-    let x: number;
-    let z: number;
-    if (i < route) {
-      along[i] = r();
-      z = 3 - along[i] * 10;
-      x = routeX(z) + (r() - 0.5) * 0.09;
-      tint[i] = 1;
-    } else {
-      const k = i - route;
-      const rows = Math.ceil((count - route) / cols);
-      const depth = Math.floor(k / cols) / rows;
-      z = 3 - depth * 11;
-      x = (((k % cols) + (Math.floor(k / cols) % 2) * 0.5) / cols - 0.5) * (9 + depth * 11);
-    }
-    pos.set([x, height(x, z) - 1.55 + (i < route ? 0.04 : 0), z], i * 3);
-    alpha[i] = i < route ? 1 : 0.85 - ((3 - z) / 11) * 0.45;
-  }
-
-  return {
-    ...base,
-    tilt: 0.16,
-    spin: (f) => f.px * 0.05,
-    size: 0.8,
-    wide: true,
-    dirty: { look: true },
-    update: ({ t }) => {
-      /* A pulse travels the route; the rest of the road stays dim. */
-      const head = (t * 0.16) % 1.25;
-      for (let i = 0; i < route; i++) {
-        const gap = head - along[i];
-        alpha[i] = gap > 0 && gap < 0.3 ? 1 : 0.5;
-      }
-    },
-  };
-};
 
 /* ---------------- cat ---------------- */
 
@@ -215,7 +158,6 @@ export const cat = (count: number): Shape => {
     tilt: 0.08,
     spin: () => -0.38,
     size: 1,
-    dirty: { pos: true },
     update: ({ t, dt, px, py }) => {
       yaw = damp(yaw, px * 0.75 + 0.1, 5, dt);
       pitch = damp(pitch, -py * 0.35, 5, dt);
@@ -306,7 +248,6 @@ export const crowd = (count: number): Shape => {
     tilt: 0.62,
     spin: () => -0.2,
     size: 0.84,
-    dirty: { pos: true, look: true },
     update: ({ t, step }) => {
       people.forEach((p, k) => {
         const before = p.z;
@@ -441,8 +382,7 @@ export const hand = (count: number, waving = false): Shape => {
     ...base,
     tilt: 0,
     spin: (f) => (waving ? 0.12 : -0.25) + f.px * 0.35 + Math.sin(f.t * 0.6) * 0.12,
-    size: 1.05,
-    dirty: { pos: true },
+    size: 0.94,
     update: ({ t, dt }) => {
       const goal = CURL[waving ? "Open palm" : sceneState.gesture];
       if (!waving) base.boxes[0].label = sceneState.gesture;
@@ -503,7 +443,7 @@ export const hand = (count: number, waving = false): Shape => {
         }
         const ly = y + 0.9;
         pos[o] = x * cw - ly * sw;
-        pos[o + 1] = x * sw + ly * cw - 1.15;
+        pos[o + 1] = x * sw + ly * cw - 1.0;
         pos[o + 2] = z;
       }
     },
@@ -552,7 +492,6 @@ export const star = (count: number): Shape => {
     tilt: 0.05,
     spin: (f) => Math.sin(f.t * 0.7) * 0.45 + f.px * 0.3,
     size: 0.96,
-    dirty: { pos: true, look: true },
     update: ({ t, dt }) => {
       for (let k = 0; k < 5; k++) lit[k] = damp(lit[k], k < sceneState.rating ? 1 : 0, 8, dt);
       for (let i = 0; i < count; i++) {
@@ -641,7 +580,6 @@ export const graph = (count: number): Shape => {
     tilt: 0.1,
     spin: (f) => Math.sin(f.t * 0.25) * 0.5 + f.px * 0.35,
     size: 1.05,
-    dirty: { look: true },
     update: ({ t }) => {
       for (let i = nNodes; i < count; i++) {
         const head = (t * 0.45 + edgeOf[i] * 0.37) % 1.4;
@@ -687,7 +625,6 @@ export const face = (count: number): Shape => {
     tilt: 0,
     spin: () => 0,
     size: 0.98,
-    dirty: { pos: true },
     update: ({ t, dt, px, py }) => {
       mood = damp(mood, sceneState.sentiment, 6, dt);
       yaw = damp(yaw, px * 0.6 - 0.15, 5, dt);
@@ -821,8 +758,7 @@ export const town = (count: number): Shape => {
     ...base,
     tilt: 0.8,
     spin: (f) => -0.5 + Math.sin(f.t * 0.22) * 0.18 + f.px * 0.25,
-    size: 0.74,
-    dirty: { pos: true, look: true },
+    size: 0.86,
     update: ({ dt }) => {
       const look = looks[sceneState.layer];
       base.pins.length = 0;
@@ -840,89 +776,6 @@ export const town = (count: number): Shape => {
         pos[o + 2] = rest[o + 2];
         tint[i] = t5[k];
         alpha[i] = a5[k];
-      }
-    },
-  };
-};
-
-/* ---------------- a document being split and summarised ---------------- */
-
-export const pages = (count: number): Shape => {
-  const r = makeRandom(29);
-  const base = blank(count);
-  const { pos, tint, alpha } = base;
-  const W = 0.92, H = 1.24, LINES = 20, CHUNKS = 4;
-  const nEdge = Math.floor(count * 0.16);
-  const nKey = Math.floor(count * 0.24);
-
-  /* One position per step for every point, so changing step is a blend. */
-  const spots: Record<DocStep, Float32Array> = {
-    Read: new Float32Array(count * 3),
-    Split: new Float32Array(count * 3),
-    Summarise: new Float32Array(count * 3),
-  };
-  const fade = new Float32Array(count).fill(1);
-  const chunkY = (c: number) => (1.5 - c) * 0.7;
-  const lineLength = Array.from({ length: LINES }, (_, i) => (i % 5 === 4 ? 0.45 : 0.86 + r() * 0.14));
-  for (let i = 0; i < count; i++) {
-    const o = i * 3;
-    if (i < nEdge) {
-      /* Page outline, which becomes an outline around each chunk. */
-      const u = r() * 2 - 1, side = r() < 0.5 ? -1 : 1, across = r() < W / (W + H);
-      const c = i % CHUNKS;
-      spots.Read.set(across ? [u * W, side * H, 0] : [side * W, u * H, 0], o);
-      spots.Split.set(
-        across
-          ? [u * W, chunkY(c) + side * 0.27, (c - 1.5) * 0.22]
-          : [side * W, chunkY(c) + u * 0.27, (c - 1.5) * 0.22],
-        o,
-      );
-      spots.Summarise.set(across ? [u * W, side * 0.5, 0] : [side * W, u * 0.5, 0], o);
-      continue;
-    }
-    const line = i % LINES;
-    const c = Math.floor(line / (LINES / CHUNKS));
-    const u = r();
-    const x = -W * 0.82 + u * W * 1.64 * lineLength[line];
-    const jitter = (r() - 0.5) * 0.045;
-    const depth = (r() - 0.5) * 0.03;
-    spots.Read.set([x, H * 0.86 - (line / (LINES - 1)) * H * 1.72 + jitter, depth], o);
-    spots.Split.set(
-      [x, chunkY(c) + (2 - (line % 5)) * 0.1 + jitter, (c - 1.5) * 0.22 + depth],
-      o,
-    );
-    /* A quarter of the text carries the meaning and survives the summary. */
-    if (i < nEdge + nKey) {
-      tint[i] = 1;
-      const row = i % 3;
-      spots.Summarise.set(
-        [-W * 0.82 + u * W * 1.64 * (row === 2 ? 0.6 : 1), (1 - row) * 0.27 + jitter * 1.5, depth],
-        o,
-      );
-    } else {
-      fade[i] = 0;
-      spots.Summarise.set([x * 1.5, spots.Read[o + 1] * 1.15, -0.9 - r() * 0.5], o);
-    }
-  }
-  pos.set(spots.Read);
-
-  let gone = 0;
-  let glow = 0;
-  return {
-    ...base,
-    tilt: 0.06,
-    spin: (f) => -0.42 + Math.sin(f.t * 0.5) * 0.16 + f.px * 0.35,
-    size: 0.98,
-    dirty: { pos: true, look: true },
-    update: ({ dt }) => {
-      const goal = spots[sceneState.step];
-      const k = 1 - Math.exp(-4.5 * dt);
-      gone = damp(gone, sceneState.step === "Summarise" ? 1 : 0, 5, dt);
-      glow = damp(glow, sceneState.step === "Read" ? 0 : 1, 5, dt);
-      for (let i = 0; i < pos.length; i++) pos[i] += (goal[i] - pos[i]) * k;
-      for (let i = 0; i < count; i++) {
-        alpha[i] = 1 - gone * (1 - fade[i]) * 0.94;
-        if (i >= nEdge && i < nEdge + nKey) tint[i] = glow;
       }
     },
   };

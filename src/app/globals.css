@@ -18,25 +18,36 @@
   }
 }
 
-/* Labels the 3D scene draws over the point cloud. */
-.detection {
-  position: absolute;
-  left: 0;
-  top: 0;
-  visibility: hidden;
-  border: 0 solid currentColor;
-  will-change: transform;
+/* The window onto the reel of project names. Its edges fall into shadow. */
+.drum {
+  --rows: 3;
+  position: relative;
+  height: calc(var(--row) * var(--rows));
+  overflow: hidden;
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
 }
 
-.detection span {
-  position: absolute;
-  left: -2px;
-  bottom: 100%;
-  padding: 1px 6px;
-  white-space: nowrap;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.35;
-  background: var(--label-ink);
-  color: var(--label-bg);
+.drum:active {
+  cursor: grabbing;
+}
+
+.drum :focus-visible {
+  outline-offset: -3px;
+}
+
+@media (min-width: 768px) {
+  .drum {
+    --rows: 5;
+  }
+}
+
+/* A hairline in the current text colour, whatever the background. */
+.rule {
+  border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent);
 }

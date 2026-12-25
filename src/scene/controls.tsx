@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { sceneState, type DocStep, type Gesture, type MapLayer } from "./state";
+import { sceneState, updateScene, type Gesture, type MapLayer } from "./state";
 
 const button =
-  "min-h-11 border-2 border-current px-4 py-2 font-semibold transition-colors";
+  "min-h-11 border border-current px-4 py-2 text-[0.9375rem] font-medium transition-colors";
 /* Selected buttons swap the section's ink and background colours. */
 const look = (on: boolean) =>
   on ? "bg-[var(--ink)] !border-[var(--ink)] text-[var(--bg)]" : "hover:bg-[var(--ink)] hover:text-[var(--bg)]";
@@ -47,17 +47,7 @@ export const LayerControl = () => (
     legend="Choose what to extract from the map"
     options={layers}
     initial="Buildings"
-    onPick={(l) => (sceneState.layer = l)}
-  />
-);
-
-const steps: readonly DocStep[] = ["Read", "Split", "Summarise"];
-export const DocControl = () => (
-  <Choice
-    legend="Choose a step in the document pipeline"
-    options={steps}
-    initial="Read"
-    onPick={(s) => (sceneState.step = s)}
+    onPick={(l) => updateScene({ layer: l })}
   />
 );
 
@@ -67,7 +57,7 @@ export const GestureControl = () => (
     legend="Choose a hand gesture"
     options={gestures}
     initial="Open palm"
-    onPick={(g) => (sceneState.gesture = g)}
+    onPick={(g) => updateScene({ gesture: g })}
   />
 );
 
@@ -77,7 +67,7 @@ export const SentimentControl = () => (
     legend="Choose a review"
     options={reviews}
     initial={reviews[0]}
-    onPick={(r) => (sceneState.sentiment = r === reviews[0] ? 1 : -1)}
+    onPick={(r) => updateScene({ sentiment: r === reviews[0] ? 1 : -1 })}
   />
 );
 
@@ -93,7 +83,7 @@ export function RatingControl() {
           aria-pressed={rating === n}
           onClick={() => {
             setRating(n);
-            sceneState.rating = n;
+            updateScene({ rating: n });
           }}
           className={`${button} min-w-11 ${look(n <= rating)}`}
         >
@@ -113,7 +103,7 @@ export function LineCount() {
     };
   }, []);
   return (
-    <p className="flex gap-8 text-3xl font-extrabold tabular-nums" aria-hidden>
+    <p className="flex gap-8 text-lg font-semibold tabular-nums" aria-hidden>
       <span>In {count.entered}</span>
       <span>Out {count.left}</span>
     </p>
@@ -127,7 +117,7 @@ export function MotionToggle() {
       type="button"
       aria-label={paused ? "Play motion" : "Pause motion"}
       onClick={() => {
-        sceneState.paused = !paused;
+        updateScene({ paused: !paused });
         setPaused(!paused);
       }}
       className="px-2 py-2 underline-offset-4 hover:underline"
