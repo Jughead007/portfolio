@@ -127,32 +127,31 @@ export default function ProjectDrum({
     };
 
     /*
-     * The wheel turns the reel directly and stops at the first and last
-     * project. The next push after that scrolls the page, so nobody gets stuck.
+     * Over the reel the wheel turns it, round and round. A scroll that began
+     * elsewhere on the page carries on, even if the reel slides under the cursor.
      */
-    let lastWheel = 0;
+    let pageScroll = -1000;
     let rest: ReturnType<typeof setTimeout>;
+    const onPageWheel = (e: WheelEvent) => {
+      if (!drum.current?.contains(e.target as Node)) pageScroll = performance.now();
+    };
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
       const now = performance.now();
-      const fresh = now - lastWheel > 220;
+      if (now - pageScroll < 200) {
+        pageScroll = now;
+        return;
+      }
+      e.preventDefault();
       const way = Math.sign(e.deltaY);
       if (r.mode !== "settle") r.target = Math.round(r.at);
-      const first = Math.floor(Math.round(r.target) / COUNT) * COUNT;
-      const limit = way > 0 ? first + COUNT - 1 : first;
-      if (fresh && Math.abs(r.target - limit) < 0.01) return;
-      e.preventDefault();
-      lastWheel = now;
-      const amount = Math.min(1, Math.abs(e.deltaY) / (e.deltaMode ? 3 : 100));
-      const next = r.target + way * amount;
-      r.target = way > 0 ? Math.min(limit, next) : Math.max(limit, next);
+      r.target += way * Math.min(1, Math.abs(e.deltaY) / (e.deltaMode ? 3 : 100));
       r.mode = "settle";
       clearTimeout(rest);
       rest = setTimeout(() => {
         if (r.mode !== "settle") return;
         /* A short push still counts as one. */
-        const lean = Number.isInteger(r.target) ? 0 : way * 0.25;
-        r.target = Math.min(first + COUNT - 1, Math.max(first, Math.round(r.target + lean)));
+        r.target = Math.round(r.target + (Number.isInteger(r.target) ? 0 : way * 0.25));
         run.current();
       }, 110);
       run.current();
@@ -160,11 +159,13 @@ export default function ProjectDrum({
 
     const el = drum.current;
     el?.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("wheel", onPageWheel, { passive: true });
     return () => {
       cancelAnimationFrame(r.raf);
       r.raf = 0;
       clearTimeout(rest);
       el?.removeEventListener("wheel", onWheel);
+      window.removeEventListener("wheel", onPageWheel);
     };
   }, []);
 
